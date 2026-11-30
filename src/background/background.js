@@ -10,14 +10,13 @@ function isMediaUrl(url) {
   if (/googleadservices|analytics|doubleclick|facebook/.test(url)) return false;
   if (url.includes('gofile.io/download/')) return true;
   if (/[?&]range=/.test(url)) return false;
-  return /\.(m3u8|mpd|mp4|mkv|webm)(\?|$)/i.test(url) ||
-         /\/(master|playlist)\.|\/hls\//i.test(url);
+  return /\.(m3u8|mpd|mp4|mkv|webm)(\?|$)/i.test(url) || /\/(master|playlist)\.|\/hls\//i.test(url);
 }
 
 function store(tabId, url, headers) {
   if (!tabMedia[tabId]) tabMedia[tabId] = [];
   const list = tabMedia[tabId];
-  const existing = list.find(m => m.url === url);
+  const existing = list.find((m) => m.url === url);
   if (existing) {
     if (headers) existing.headers = headers;
     return;
@@ -49,7 +48,7 @@ chrome.webRequest.onSendHeaders.addListener(
     store(tabId, url, headers);
   },
   { urls: ['<all_urls>'] },
-  ['requestHeaders', 'extraHeaders']
+  ['requestHeaders', 'extraHeaders'],
 );
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {

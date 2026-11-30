@@ -24,7 +24,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function b64url(str) {
     return btoa(unescape(encodeURIComponent(str)))
-      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
   }
 
   // بناء الهيدرز المطلوبة لأي رابط (خصوصاً الكوكيز من نطاق الرابط ونطاق gofile)
@@ -33,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       // جلب الكوكيز لنطاق الرابط نفسه
       let cookies = await chrome.cookies.getAll({ url });
-      
+
       // إذا كان الرابط تابعاً لـ gofile نجلب كوكيز gofile.io الرئيسية (accountToken)
       if (url.includes('gofile.io')) {
         const gofileCookies = await chrome.cookies.getAll({ domain: 'gofile.io' });
@@ -42,7 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else {
         try {
           headers['Referer'] = tab.url;
-        } catch(e) {}
+        } catch (e) {}
       }
 
       // تصفية الكوكيز وتنسيقها
@@ -50,7 +52,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       for (const c of cookies) {
         cookieMap[c.name] = c.value;
       }
-      const cookieStr = Object.entries(cookieMap).map(([k, v]) => `${k}=${v}`).join('; ');
+      const cookieStr = Object.entries(cookieMap)
+        .map(([k, v]) => `${k}=${v}`)
+        .join('; ');
       if (cookieStr) {
         headers['Cookie'] = cookieStr;
       }
@@ -74,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const payload = {
       url: item.url,
       ytdl: !direct,
-      headers: direct ? finalHeaders : {}
+      headers: direct ? finalHeaders : {},
     };
     const uri = `mpvx://${b64url(JSON.stringify(payload))}/`;
 
@@ -115,14 +119,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ---------- اللصق اليدوي ----------
   manualPlayBtn.onclick = async () => {
     const url = manualUrl.value.trim();
-    if (!url) { alert('الصق رابط الفيديو أولاً'); return; }
+    if (!url) {
+      alert('الصق رابط الفيديو أولاً');
+      return;
+    }
     manualPlayBtn.innerHTML = '<span>⏳ جاري الفتح...</span>';
-    
+
     // بناء الهيدرز الكاملة والكوكيز مباشرة
     const headers = await buildHeaders(url);
     launch({ url, headers });
   };
-  manualUrl.addEventListener('keypress', (e) => { if (e.key === 'Enter') manualPlayBtn.click(); });
+  manualUrl.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') manualPlayBtn.click();
+  });
 
   playBtn.onclick = () => launch(active);
   playPageBtn.onclick = () => launch({ url: tab.url, headers: {} });
@@ -149,11 +158,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           const v = document.querySelector('video');
           const src = v && (v.currentSrc || v.src);
           return src && !src.startsWith('blob:') ? src : null;
-        }
+        },
       });
-      const found = results && results.find(r => r.result);
+      const found = results && results.find((r) => r.result);
       if (found) {
-        showFound('تم العثور على مشغل الفيديو!', { url: found.result, headers: await buildHeaders(found.result) });
+        showFound('تم العثور على مشغل الفيديو!', {
+          url: found.result,
+          headers: await buildHeaders(found.result),
+        });
         return;
       }
     } catch (e) {}

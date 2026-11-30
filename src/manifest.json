@@ -3,15 +3,8 @@
   "name": "Play Anime in MPV",
   "version": "2.6",
   "description": "تشغيل الفيديو مباشرة في مشغل MPV مع الشيدرز",
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "webRequest",
-    "cookies"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "permissions": ["activeTab", "scripting", "webRequest", "cookies"],
+  "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "Play in MPV",
