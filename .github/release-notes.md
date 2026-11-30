@@ -1,14 +1,12 @@
 ## الجديد
 
-- تصميم موحد جديد، بالعربية والإنجليزية، ويتبع الوضع الفاتح أو الداكن في جهازك.
-- إصلاح: الفيديو الملتقط لم يعد يُنسى بعد خمول الإضافة.
-- رسالة واضحة للروابط غير الصحيحة والصفحات التي لا يمكن فحصها.
+- تشغيل فيديوهات MEGA، بما فيها المشغل المدمج داخل المواقع: المشغّل المحلي يفك التشفير على جهازك أثناء التشغيل.
+- إن كنت مثبتاً نسخة سابقة: استبدل مجلدي `extension` و`launcher` معاً ثم أعد تحميل الإضافة.
 
 ## What's new
 
-- New shared design, in Arabic and English, following your light or dark system theme.
-- Fixed: captured videos are no longer forgotten when the extension goes idle.
-- Clear messages for invalid links and pages that cannot be checked.
+- Plays MEGA videos, including players embedded in other sites: the launcher decrypts them on your computer while mpv plays.
+- Updating from an earlier version: replace both the `extension` and `launcher` folders, then reload the extension.
 
 ## التثبيت (ويندوز)
 

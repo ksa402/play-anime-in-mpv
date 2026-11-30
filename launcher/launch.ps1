@@ -1,4 +1,4 @@
-param([string]$uri)
+﻿param([string]$uri)
 $ErrorActionPreference = 'Stop'
 $scriptDir = $PSScriptRoot
 $log = Join-Path $scriptDir 'last.log'
@@ -30,6 +30,18 @@ try {
     # (no local files, network shares or special mpv protocols)
     if ([string]$d.url -notmatch '^https?://') { throw 'Only http and https addresses can be played.' }
 
+    if ([string]$d.url -match '^https://mega(\.co)?\.nz/') {
+        # MEGA keeps files encrypted: this script stays (hidden) and decrypts them while mpv plays
+        $isMega = $true
+        . (Join-Path $scriptDir 'mega.ps1')
+        $mega = Open-MegaStream ([string]$d.url)
+        "$(Get-Date -Format s) OK mega.nz" | Out-File $log -Encoding utf8
+        $a = '--ytdl=no', "--force-media-title=$($mega.Name)", '--', $mega.Url
+        try { Start-Process -FilePath $mpv -ArgumentList (($a | ForEach-Object { Quote $_ }) -join ' ') -Wait }
+        finally { $mega.Stream.Stop() }
+        return
+    }
+
     $a = @()
     if ($d.ytdl -eq $false) { $a += '--ytdl=no' }
     if ($d.headers) {
@@ -50,4 +62,9 @@ try {
 }
 catch {
     "$(Get-Date -Format s) ERROR: $($_.Exception.Message)" | Out-File $log -Encoding utf8
+    if ($isMega) {
+        # say why nothing opened
+        $text = "تعذّر تشغيل رابط MEGA`n`n$($_.Exception.Message)"
+        $null = (New-Object -ComObject WScript.Shell).Popup($text, 20, 'Play in MPV', 48)
+    }
 }

@@ -18,6 +18,8 @@ Send the video you are watching in Chrome to the [mpv](https://mpv.io) player, w
 - One shared design in Arabic and English, light or dark with your system
 - Detects the video stream on the page (HLS, DASH, MP4, MKV, WebM)
 - YouTube and Twitch pages are recognised directly
+- Plays MEGA files and embedded MEGA players: the launcher decrypts them on your computer while mpv plays,
+  without saving them to disk
 - Paste a link by hand
 - Passes the headers the site needs, so protected streams play in mpv
 - Ready-made mpv settings and Anime4K shortcuts
@@ -54,6 +56,9 @@ To remove the link type, run `launcher/uninstall.bat`.
 
 - Cookies and tokens go only to mpv on your computer. Links that carry them are not placed inside the web page.
 - The launcher accepts only `http` and `https` addresses, and its log never records cookies.
+- For a MEGA link only the file's public id is sent to MEGA; its key stays on your computer. The decrypted
+  video is offered to mpv on `127.0.0.1` under a random address, and only while mpv is open.
+- MEGA limits how much a visitor can download; when the limit is reached the launcher says so.
 - Any web page can try to open an `mpvx:` link. Chrome asks first; do not tick "always allow" for sites you do not trust.
 
 ## Project structure

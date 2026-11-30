@@ -16,6 +16,7 @@ const WORDS = {
     known: 'تم التعرف على الفيديو',
     captured: 'تم التقاط الفيديو من الصفحة',
     player: 'تم العثور على مشغل الفيديو',
+    mega: 'تم العثور على فيديو MEGA',
     none: 'شغّل الفيديو ثانية أو الصق الرابط',
     unsupported: 'هذه الصفحة لا يمكن فحصها',
     sent: 'تم الإرسال إلى MPV',
@@ -33,6 +34,7 @@ const WORDS = {
     known: 'Video recognised',
     captured: 'Video captured from the page',
     player: 'Video player found',
+    mega: 'MEGA video found',
     none: 'Play the video for a second, or paste its link',
     unsupported: 'This page cannot be checked',
     sent: 'Sent to MPV',
@@ -41,6 +43,7 @@ const WORDS = {
 
 const KNOWN_SITES = /youtube\.com\/(watch|shorts)|youtu\.be\/|twitch\.tv\//;
 const isWebLink = (url) => /^https?:\/\//i.test(url || '');
+const isMega = (url) => /^https:\/\/mega(\.co)?\.nz\//i.test(url || '');
 const isDirectMedia = (url) =>
   url.includes('gofile.io/download/') ||
   /\.(m3u8|mpd|mp4|mkv|webm)(\?|$)/i.test(url) ||
@@ -63,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function render() {
     $('state-text').textContent = UI.t(stateKey);
-    $('state').dataset.state = ['known', 'captured', 'player', 'sent'].includes(stateKey)
+    $('state').dataset.state = ['known', 'captured', 'player', 'mega', 'sent'].includes(stateKey)
       ? 'on'
       : stateKey === 'none'
         ? 'warn'
@@ -123,7 +126,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // A link added to the page can be read by that page's own scripts, so a link that carries
     // cookies or tokens is opened by the browser itself instead
-    const secret = Object.keys(headers).some((name) => /^(cookie|authorization)$/i.test(name));
+    // a MEGA link holds the file's key
+    const secret =
+      isMega(item.url) || Object.keys(headers).some((name) => /^(cookie|authorization)$/i.test(name));
     try {
       if (secret) {
         await chrome.tabs.update(tab.id, { url: uri });
@@ -177,30 +182,49 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 1. what the background worker saw on the network
+  // what each frame of the page holds: players sit inside frames, sometimes two deep
+  let frames = [];
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      func: () => {
+        // a MEGA file or embed link carries the file's key after the #
+        const mega =
+          /^https:\/\/mega(\.co)?\.nz\/((embed|file)\/[\w-]{8}#[\w-]{43}|(embed)?#![\w-]{8}![\w-]{43})/;
+        const video = document.querySelector('video');
+        const src = video && (video.currentSrc || video.src);
+        return {
+          mega: [location.href, ...Array.from(document.querySelectorAll('iframe'), (f) => f.src)].find((u) =>
+            mega.test(u),
+          ),
+          video: src && !src.startsWith('blob:') ? src : null,
+        };
+      },
+    });
+    frames = results.map((r) => r.result).filter(Boolean);
+  } catch (e) {
+    // the browser does not allow scripts on this page
+  }
+
+  // 1. a MEGA player: nothing else on such a page is the video (ads can be)
+  const mega = frames.find((frame) => frame.mega);
+  if (mega) {
+    setState('mega', { url: mega.mega });
+    return;
+  }
+
+  // 2. what the background worker saw on the network
   const response = await chrome.runtime.sendMessage({ type: 'GET_MEDIA', tabId: tab.id }).catch(() => null);
   if (response?.mediaList?.length) {
     setState('captured', response.mediaList[0]);
     return;
   }
 
-  // 2. a <video> element in any frame of the page
-  try {
-    const results = await chrome.scripting.executeScript({
-      target: { tabId: tab.id, allFrames: true },
-      func: () => {
-        const video = document.querySelector('video');
-        const src = video && (video.currentSrc || video.src);
-        return src && !src.startsWith('blob:') ? src : null;
-      },
-    });
-    const found = results.find((r) => r.result);
-    if (found) {
-      setState('player', { url: found.result });
-      return;
-    }
-  } catch (e) {
-    // the browser does not allow scripts on this page
+  // 3. a <video> element in any frame of the page
+  const found = frames.find((frame) => frame.video);
+  if (found) {
+    setState('player', { url: found.video });
+    return;
   }
   setState('none', null);
 });
