@@ -1,3 +1,7 @@
+/**
+ * Play Anime in MPV: toolbar popup logic.
+ */
+
 document.addEventListener('DOMContentLoaded', async () => {
   const statusBox = document.getElementById('statusBox');
   const statusTitle = document.getElementById('statusTitle');
@@ -74,12 +78,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     const uri = `mpvx://${b64url(JSON.stringify(payload))}/`;
 
+    // A link added to the page can be read by that page's own scripts, so a link that carries
+    // cookies or tokens is opened by the browser itself instead
+    const secret = Object.keys(payload.headers).some((name) => /^(cookie|authorization)$/i.test(name));
     try {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: (u) => { const a = document.createElement('a'); a.href = u; document.body.appendChild(a); a.click(); a.remove(); },
-        args: [uri]
-      });
+      if (secret) {
+        await chrome.tabs.update(tab.id, { url: uri });
+      } else {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: (u) => {
+            const a = document.createElement('a');
+            a.href = u;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          },
+          args: [uri],
+        });
+      }
     } catch (e) {
       chrome.tabs.update(tab.id, { url: uri });
     }

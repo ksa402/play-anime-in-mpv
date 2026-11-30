@@ -1,3 +1,7 @@
+/**
+ * Play Anime in MPV: background service worker.
+ */
+
 // لكل تبويب: قائمة بالفيديوهات الملتقطة مع الهيدرز الحقيقية التي أرسلها المتصفح
 const tabMedia = {};
 const KEEP_HEADERS = ['cookie', 'referer', 'origin', 'user-agent', 'authorization'];

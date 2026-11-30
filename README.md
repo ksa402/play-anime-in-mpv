@@ -1,0 +1,74 @@
+<div align="center">
+
+<img src="src/icons/icon128.png" width="96" alt="">
+
+# Play Anime in MPV
+
+Send the video you are watching in Chrome to the [mpv](https://mpv.io) player, with Anime4K upscaling.
+
+[![Download](https://img.shields.io/badge/Download-Latest%20release-6f42c1?logo=github)](https://github.com/ksa402/play-anime-in-mpv/releases/latest)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
+
+</div>
+
+> **بالعربية:** إضافة ترسل الفيديو الذي تشاهده في المتصفح إلى مشغل mpv مع شيدرز Anime4K. للويندوز.
+
+## Features
+
+- Detects the video stream on the page (HLS, DASH, MP4, MKV, WebM)
+- YouTube and Twitch pages are recognised directly
+- Paste a link by hand
+- Passes the headers the site needs, so protected streams play in mpv
+- Ready-made mpv settings and Anime4K shortcuts
+
+## Install (Windows)
+
+1. Download the zip from the [latest release](https://github.com/ksa402/play-anime-in-mpv/releases/latest) and extract it to a folder you will keep.
+2. Get [mpv](https://mpv.io/installation/) and put `mpv.exe` in the `mpv` folder (or keep it on your `PATH`).
+   For YouTube and Twitch, put [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases) next to it.
+3. Optional: download the [Anime4K shaders](https://github.com/bloc97/Anime4K/releases) into `mpv/portable_config/shaders`.
+4. Run `launcher/install.bat` to register the `mpvx:` link type. No administrator rights needed.
+5. Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and choose the `extension` folder
+   (`src` if you cloned the repository).
+
+To remove the link type, run `launcher/uninstall.bat`.
+
+## Shortcuts in mpv
+
+| Key | Action |
+| --- | --- |
+| `Ctrl` + `1` to `6` | Anime4K modes |
+| `Ctrl` + `0` | Turn shaders off |
+| `←` `→` | Seek 5 seconds |
+| `↑` `↓` | Volume |
+
+## Permissions and security
+
+| Access | Why |
+| --- | --- |
+| `webRequest`, all sites | Finds the video address on whatever site you are on |
+| `cookies` | Sends the video site's cookies to mpv so it can open the same stream |
+| `activeTab`, `scripting` | Reads the page's video element and opens the link |
+
+- Cookies and tokens go only to mpv on your computer. Links that carry them are not placed inside the web page.
+- The launcher accepts only `http` and `https` addresses, and its log never records cookies.
+- Any web page can try to open an `mpvx:` link. Chrome asks first; do not tick "always allow" for sites you do not trust.
+
+## Project structure
+
+```text
+src/                 # the extension
+launcher/            # Windows handler for mpvx: links
+mpv/portable_config/ # mpv settings and shortcuts
+tools/package.py     # builds the release zip
+```
+
+## Credits
+
+[mpv](https://mpv.io), [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [Anime4K](https://github.com/bloc97/Anime4K)
+by bloc97 are separate projects, downloaded from their own pages. The shader shortcuts follow Anime4K's
+recommended setup.
+
+## Support
+
+If this saves you time, you can [buy me a coffee](https://buymeacoffee.com/ksa402).
