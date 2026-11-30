@@ -1,0 +1,10 @@
+dist/
+node_modules/
+*.zip
+
+# third-party programs and shaders are downloaded by the user
+mpv/*.exe
+mpv/*.com
+mpv/*.dll
+mpv/portable_config/shaders/
+launcher/*.log

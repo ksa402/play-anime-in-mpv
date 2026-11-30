@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      width: 340px;
+      padding: 16px;
+      background: #18181b;
+      color: #f4f4f5;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #27272a;
+    }
+    .header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #a855f7;
+    }
+    .status-card {
+      padding: 12px;
+      border-radius: 8px;
+      background: #27272a;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .status-found {
+      border-right: 4px solid #10b981;
+    }
+    .status-not-found {
+      border-right: 4px solid #f59e0b;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: #6d28d9;
+    }
+    .btn:disabled {
+      background: #3f3f46;
+      cursor: not-allowed;
+      color: #a1a1aa;
+    }
+    .btn-secondary {
+      background: #27272a;
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 8px;
+    }
+    .btn-secondary:hover {
+      background: #3f3f46;
+    }
+    .url-preview {
+      font-size: 11px;
+      color: #a1a1aa;
+      direction: ltr;
+      word-break: break-all;
+      margin-top: 6px;
+      max-height: 40px;
+      overflow: hidden;
+    }
+    .manual-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #27272a;
+    }
+    .manual-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d4d4d8;
+      margin-bottom: 6px;
+    }
+    .manual-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #09090b;
+      color: #fff;
+      font-size: 12px;
+      direction: ltr;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .manual-input:focus {
+      border-color: #a855f7;
+    }
+    .manual-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .manual-btn:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#a855f7">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+    <h2>Play in MPV Player</h2>
+  </div>
+
+  <div id="statusBox" class="status-card status-not-found">
+    <div id="statusTitle">🔍 جاري فحص الصفحة...</div>
+    <div id="urlPreview" class="url-preview"></div>
+  </div>
+
+  <button id="playBtn" class="btn" disabled>
+    <span>▶ تشغيل الفيديو المكتشف</span>
+  </button>
+
+  <button id="playPageBtn" class="btn btn-secondary">
+    <span>🌐 إرسال رابط الصفحة الحالي</span>
+  </button>
+
+  <!-- خانة لصق الرابط المباشر -->
+  <div class="manual-box">
+    <label>📋 لصق رابط فيديو مباشر (MP4 / M3U8):</label>
+    <input type="text" id="manualUrl" class="manual-input" placeholder="ألصق الرابط هنا..." />
+    <button id="manualPlayBtn" class="manual-btn">
+      <span>🚀 تشغيل الرابط الملصق في MPV</span>
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
