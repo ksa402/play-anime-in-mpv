@@ -2,89 +2,128 @@
  * Play Anime in MPV: toolbar popup logic.
  */
 
+const WORDS = {
+  ar: {
+    title: 'تشغيل في MPV',
+    purpose: 'افتح فيديو الصفحة في مشغل MPV',
+    play: 'تشغيل الفيديو',
+    playPage: 'إرسال رابط الصفحة',
+    manualLabel: 'رابط فيديو مباشر',
+    manualPlaceholder: 'https://…/video.m3u8',
+    manualPlay: 'تشغيل الرابط',
+    invalid: 'الصق رابطاً يبدأ بـ http أو https',
+    scanning: 'جارٍ فحص الصفحة…',
+    known: 'تم التعرف على الفيديو',
+    captured: 'تم التقاط الفيديو من الصفحة',
+    player: 'تم العثور على مشغل الفيديو',
+    none: 'شغّل الفيديو ثانية أو الصق الرابط',
+    unsupported: 'هذه الصفحة لا يمكن فحصها',
+    sent: 'تم الإرسال إلى MPV',
+  },
+  en: {
+    title: 'Play in MPV',
+    purpose: "Open the page's video in the MPV player",
+    play: 'Play video',
+    playPage: 'Send page link',
+    manualLabel: 'Direct video link',
+    manualPlaceholder: 'https://…/video.m3u8',
+    manualPlay: 'Play link',
+    invalid: 'Paste a link that starts with http or https',
+    scanning: 'Checking the page…',
+    known: 'Video recognised',
+    captured: 'Video captured from the page',
+    player: 'Video player found',
+    none: 'Play the video for a second, or paste its link',
+    unsupported: 'This page cannot be checked',
+    sent: 'Sent to MPV',
+  },
+};
+
+const KNOWN_SITES = /youtube\.com\/(watch|shorts)|youtu\.be\/|twitch\.tv\//;
+const isWebLink = (url) => /^https?:\/\//i.test(url || '');
+const isDirectMedia = (url) =>
+  url.includes('gofile.io/download/') ||
+  /\.(m3u8|mpd|mp4|mkv|webm)(\?|$)/i.test(url) ||
+  /\/(master|playlist)\.|\/hls\//i.test(url);
+
+function b64url(str) {
+  const bytes = new TextEncoder().encode(str);
+  return btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
-  const statusBox = document.getElementById('statusBox');
-  const statusTitle = document.getElementById('statusTitle');
-  const urlPreview = document.getElementById('urlPreview');
-  const playBtn = document.getElementById('playBtn');
-  const playPageBtn = document.getElementById('playPageBtn');
-  const manualUrl = document.getElementById('manualUrl');
-  const manualPlayBtn = document.getElementById('manualPlayBtn');
-
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab || !tab.url) return;
-
-  let captured = [];
+  const $ = (id) => document.getElementById(id);
+  let tab = null;
   let active = null; // { url, headers }
+  let stateKey = 'scanning';
+  let messageKey = '';
 
-  const isDirectMedia = (url) =>
-    url.includes('gofile.io/download/') ||
-    /\.(m3u8|mpd|mp4|mkv|webm)(\?|$)/i.test(url) ||
-    /\/(master|playlist)\.|\/hls\//i.test(url);
-
-  function b64url(str) {
-    return btoa(unescape(encodeURIComponent(str)))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
+  function render() {
+    $('state-text').textContent = UI.t(stateKey);
+    $('state').dataset.state = ['known', 'captured', 'player', 'sent'].includes(stateKey)
+      ? 'on'
+      : stateKey === 'none'
+        ? 'warn'
+        : 'idle';
+    $('message').textContent = messageKey ? UI.t(messageKey) : '';
+    $('message').dataset.kind = messageKey ? 'error' : '';
+    $('url').hidden = !active;
+    $('url').textContent = active?.url || '';
+    $('url').title = active?.url || '';
+    $('play').disabled = !active;
   }
 
-  // بناء الهيدرز المطلوبة لأي رابط (خصوصاً الكوكيز من نطاق الرابط ونطاق gofile)
+  function setState(key, item = active) {
+    stateKey = key;
+    active = item;
+    render();
+  }
+
+  /** The headers the player needs to repeat the browser's request, cookies included. */
   async function buildHeaders(url) {
     const headers = { 'User-Agent': navigator.userAgent };
     try {
-      // جلب الكوكيز لنطاق الرابط نفسه
       let cookies = await chrome.cookies.getAll({ url });
-
-      // إذا كان الرابط تابعاً لـ gofile نجلب كوكيز gofile.io الرئيسية (accountToken)
       if (url.includes('gofile.io')) {
-        const gofileCookies = await chrome.cookies.getAll({ domain: 'gofile.io' });
-        cookies = [...cookies, ...gofileCookies];
-        headers['Referer'] = 'https://gofile.io/';
-      } else {
-        try {
-          headers['Referer'] = tab.url;
-        } catch (e) {}
+        // gofile keeps the account token on its main domain
+        cookies = [...cookies, ...(await chrome.cookies.getAll({ domain: 'gofile.io' }))];
+        headers.Referer = 'https://gofile.io/';
+      } else if (isWebLink(tab?.url)) {
+        headers.Referer = tab.url;
       }
-
-      // تصفية الكوكيز وتنسيقها
-      const cookieMap = {};
-      for (const c of cookies) {
-        cookieMap[c.name] = c.value;
-      }
-      const cookieStr = Object.entries(cookieMap)
-        .map(([k, v]) => `${k}=${v}`)
+      const jar = Object.fromEntries(cookies.map((c) => [c.name, c.value]));
+      const cookie = Object.entries(jar)
+        .map(([name, value]) => `${name}=${value}`)
         .join('; ');
-      if (cookieStr) {
-        headers['Cookie'] = cookieStr;
-      }
+      if (cookie) headers.Cookie = cookie;
     } catch (e) {
       console.error(e);
     }
     return headers;
   }
 
-  async function launch(item) {
-    if (!item || !item.url) return;
-    const direct = isDirectMedia(item.url);
-
-    // إذا لم تكن هناك هيدرز كوكيز مجهزة نبنيها الآن
-    let finalHeaders = item.headers || {};
-    if (direct && (!finalHeaders['Cookie'] || !finalHeaders['cookie'])) {
-      const generated = await buildHeaders(item.url);
-      finalHeaders = { ...generated, ...finalHeaders };
+  /** Headers captured from the real request win; only the missing ones are filled in. */
+  async function withMissingHeaders(url, captured = {}) {
+    const have = new Set(Object.keys(captured).map((name) => name.toLowerCase()));
+    const headers = { ...captured };
+    for (const [name, value] of Object.entries(await buildHeaders(url))) {
+      if (!have.has(name.toLowerCase())) headers[name] = value;
     }
+    return headers;
+  }
 
-    const payload = {
-      url: item.url,
-      ytdl: !direct,
-      headers: direct ? finalHeaders : {},
-    };
-    const uri = `mpvx://${b64url(JSON.stringify(payload))}/`;
+  async function launch(item) {
+    if (!item?.url) return;
+    const direct = isDirectMedia(item.url);
+    const headers = direct ? await withMissingHeaders(item.url, item.headers) : {};
+    const uri = `mpvx://${b64url(JSON.stringify({ url: item.url, ytdl: !direct, headers }))}/`;
 
     // A link added to the page can be read by that page's own scripts, so a link that carries
     // cookies or tokens is opened by the browser itself instead
-    const secret = Object.keys(payload.headers).some((name) => /^(cookie|authorization)$/i.test(name));
+    const secret = Object.keys(headers).some((name) => /^(cookie|authorization)$/i.test(name));
     try {
       if (secret) {
         await chrome.tabs.update(tab.id, { url: uri });
@@ -102,77 +141,66 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
     } catch (e) {
-      chrome.tabs.update(tab.id, { url: uri });
+      await chrome.tabs.update(tab.id, { url: uri });
     }
-    statusTitle.innerHTML = '🚀 <strong>تم الإرسال إلى MPV!</strong>';
+    messageKey = '';
+    setState('sent');
     setTimeout(() => window.close(), 900);
   }
 
-  function showFound(title, item) {
-    active = item;
-    statusBox.className = 'status-card status-found';
-    statusTitle.innerHTML = `✅ <strong>${title}</strong>`;
-    urlPreview.textContent = item.url;
-    playBtn.disabled = false;
-  }
-
-  // ---------- اللصق اليدوي ----------
-  manualPlayBtn.onclick = async () => {
-    const url = manualUrl.value.trim();
-    if (!url) {
-      alert('الصق رابط الفيديو أولاً');
-      return;
-    }
-    manualPlayBtn.innerHTML = '<span>⏳ جاري الفتح...</span>';
-
-    // بناء الهيدرز الكاملة والكوكيز مباشرة
-    const headers = await buildHeaders(url);
-    launch({ url, headers });
-  };
-  manualUrl.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') manualPlayBtn.click();
+  $('play').addEventListener('click', () => launch(active));
+  $('play-page').addEventListener('click', () => launch({ url: tab.url }));
+  $('manual').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = $('manual-url').value.trim();
+    messageKey = isWebLink(url) ? '' : 'invalid';
+    render();
+    if (!messageKey) launch({ url });
+  });
+  $('manual-url').addEventListener('input', () => {
+    messageKey = '';
+    render();
   });
 
-  playBtn.onclick = () => launch(active);
-  playPageBtn.onclick = () => launch({ url: tab.url, headers: {} });
+  UI.start(WORDS, render);
 
-  // ---------- يوتيوب / تويتش ----------
-  if (/youtube\.com\/(watch|shorts)|youtu\.be\/|twitch\.tv\//.test(tab.url)) {
-    showFound('تم التعرف على الفيديو تلقائياً!', { url: tab.url, headers: {} });
-    playPageBtn.style.display = 'none';
+  [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!isWebLink(tab?.url)) {
+    setState('unsupported', null);
+    return;
+  }
+  $('play-page').disabled = false;
+
+  if (KNOWN_SITES.test(tab.url)) {
+    $('play-page').hidden = true;
+    setState('known', { url: tab.url });
     return;
   }
 
-  // ---------- الفيديو الملتقط من الشبكة ----------
-  chrome.runtime.sendMessage({ type: 'GET_MEDIA', tabId: tab.id }, async (res) => {
-    captured = (res && res.mediaList) || [];
-    if (captured.length) {
-      showFound('تم التقاط الفيديو من الصفحة!', captured[0]);
+  // 1. what the background worker saw on the network
+  const response = await chrome.runtime.sendMessage({ type: 'GET_MEDIA', tabId: tab.id }).catch(() => null);
+  if (response?.mediaList?.length) {
+    setState('captured', response.mediaList[0]);
+    return;
+  }
+
+  // 2. a <video> element in any frame of the page
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      func: () => {
+        const video = document.querySelector('video');
+        const src = video && (video.currentSrc || video.src);
+        return src && !src.startsWith('blob:') ? src : null;
+      },
+    });
+    const found = results.find((r) => r.result);
+    if (found) {
+      setState('player', { url: found.result });
       return;
     }
-
-    try {
-      const results = await chrome.scripting.executeScript({
-        target: { tabId: tab.id, allFrames: true },
-        func: () => {
-          const v = document.querySelector('video');
-          const src = v && (v.currentSrc || v.src);
-          return src && !src.startsWith('blob:') ? src : null;
-        },
-      });
-      const found = results && results.find((r) => r.result);
-      if (found) {
-        showFound('تم العثور على مشغل الفيديو!', {
-          url: found.result,
-          headers: await buildHeaders(found.result),
-        });
-        return;
-      }
-    } catch (e) {}
-
-    statusBox.className = 'status-card status-not-found';
-    statusTitle.innerHTML = '⚠️ <strong>شغّل الفيديو ثانية واحدة أو الصق الرابط</strong>';
-    urlPreview.textContent = '';
-    playBtn.disabled = true;
-  });
+  } catch (e) {
+    // the browser does not allow scripts on this page
+  }
+  setState('none', null);
 });

@@ -15,6 +15,7 @@ Send the video you are watching in Chrome to the [mpv](https://mpv.io) player, w
 
 ## Features
 
+- One shared design in Arabic and English, light or dark with your system
 - Detects the video stream on the page (HLS, DASH, MP4, MKV, WebM)
 - YouTube and Twitch pages are recognised directly
 - Paste a link by hand
@@ -48,6 +49,7 @@ To remove the link type, run `launcher/uninstall.bat`.
 | --- | --- |
 | `webRequest`, all sites | Finds the video address on whatever site you are on |
 | `cookies` | Sends the video site's cookies to mpv so it can open the same stream |
+| `storage` | Keeps captured videos until the browser closes, and your language |
 | `activeTab`, `scripting` | Reads the page's video element and opens the link |
 
 - Cookies and tokens go only to mpv on your computer. Links that carry them are not placed inside the web page.

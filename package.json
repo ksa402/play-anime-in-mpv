@@ -1,6 +1,6 @@
 {
   "name": "play-anime-in-mpv",
-  "version": "2.6",
+  "version": "2.7.0",
   "private": true,
   "scripts": {
     "format": "prettier --write src",

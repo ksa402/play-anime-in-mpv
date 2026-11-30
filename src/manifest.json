@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Play Anime in MPV",
-  "version": "2.6",
-  "description": "تشغيل الفيديو مباشرة في مشغل MPV مع الشيدرز",
-  "permissions": ["activeTab", "scripting", "webRequest", "cookies"],
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "version": "2.7",
+  "description": "__MSG_appDesc__",
+  "permissions": ["activeTab", "scripting", "webRequest", "cookies", "storage"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Play in MPV",
+    "default_title": "__MSG_appName__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

@@ -1,3 +1,15 @@
+## الجديد
+
+- تصميم موحد جديد، بالعربية والإنجليزية، ويتبع الوضع الفاتح أو الداكن في جهازك.
+- إصلاح: الفيديو الملتقط لم يعد يُنسى بعد خمول الإضافة.
+- رسالة واضحة للروابط غير الصحيحة والصفحات التي لا يمكن فحصها.
+
+## What's new
+
+- New shared design, in Arabic and English, following your light or dark system theme.
+- Fixed: captured videos are no longer forgotten when the extension goes idle.
+- Clear messages for invalid links and pages that cannot be checked.
+
 ## التثبيت (ويندوز)
 
 1. نزّل ملف zip من الأسفل وفك ضغطه في مجلد ثابت.

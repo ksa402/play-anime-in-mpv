@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Play Anime in MPV"
+  },
+  "appDesc": {
+    "message": "Play the page's video in the MPV player, shaders included."
+  }
+}
