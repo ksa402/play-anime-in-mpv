@@ -1,10 +1,16 @@
 ## الجديد
 
+- **الإصدار 3.0:** صلاحيات أقل بكثير لتناسب سياسات متجر كروم. لم تعد الإضافة تقرأ طلبات الشبكة في كل المواقع من تلقاء نفسها؛ صارت هذه ميزة اختيارية «اكتشاف الفيديو من الشبكة» تفعلها من النافذة وتطلب إذنك، وتقدر تلغيها.
+- الاسم الآن **تشغيل في MPV / Play in MPV**.
+- أضفنا [سياسة الخصوصية](https://github.com/ksa402/play-anime-in-mpv/blob/main/PRIVACY.md).
 - تشغيل فيديوهات MEGA، بما فيها المشغل المدمج داخل المواقع: المشغّل المحلي يفك التشفير على جهازك أثناء التشغيل.
 - إن كنت مثبتاً نسخة سابقة: استبدل مجلدي `extension` و`launcher` معاً ثم أعد تحميل الإضافة.
 
 ## What's new
 
+- **Version 3.0:** far fewer permissions, to fit Chrome Web Store policy. The extension no longer reads network requests on every site by itself; that is now an optional feature, "Detect video from the network", which you turn on in the popup, which asks your permission, and which you can turn off.
+- The name is now **Play in MPV**.
+- Added a [privacy policy](https://github.com/ksa402/play-anime-in-mpv/blob/main/PRIVACY.md).
 - Plays MEGA videos, including players embedded in other sites: the launcher decrypts them on your computer while mpv plays.
 - Updating from an earlier version: replace both the `extension` and `launcher` folders, then reload the extension.
 

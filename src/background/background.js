@@ -1,10 +1,10 @@
 /**
- * Play Anime in MPV: background service worker.
+ * Play in MPV: background service worker.
  */
 
 // لكل تبويب: قائمة بالفيديوهات الملتقطة مع الهيدرز الحقيقية التي أرسلها المتصفح
 const tabMedia = {};
-const KEEP_HEADERS = ['cookie', 'referer', 'origin', 'user-agent', 'authorization'];
+const KEEP_HEADERS = ['cookie', 'referer', 'origin', 'user-agent'];
 const MAX_PER_TAB = 20;
 
 // The browser stops an idle worker after half a minute, which used to forget every captured video.
@@ -42,9 +42,10 @@ function store(tabId, url, headers) {
   chrome.action.setBadgeBackgroundColor({ tabId, color: '#10b981' });
 }
 
-// نلتقط الطلب مع الهيدرز الفعلية (Cookie / Referer / UA) حتى يعيد MPV نفس الطلب بالضبط
-chrome.webRequest.onSendHeaders.addListener(
-  (details) => {
+// Seen only after the person turned on "Detect video from the network" (an optional permission):
+// the request with its real headers (Cookie / Referer / UA), so MPV can repeat it
+function capture(details) {
+  {
     const { url, tabId } = details;
     if (tabId < 0) return;
 
@@ -62,10 +63,21 @@ chrome.webRequest.onSendHeaders.addListener(
       if (KEEP_HEADERS.includes(h.name.toLowerCase())) headers[h.name] = h.value;
     }
     update(() => store(tabId, url, headers));
-  },
-  { urls: ['<all_urls>'] },
-  ['requestHeaders', 'extraHeaders'],
-);
+  }
+}
+
+function startCapture() {
+  if (!chrome.webRequest || chrome.webRequest.onSendHeaders.hasListener(capture)) return;
+  chrome.webRequest.onSendHeaders.addListener(capture, { urls: ['<all_urls>'] }, [
+    'requestHeaders',
+    'extraHeaders',
+  ]);
+}
+startCapture();
+chrome.permissions.onAdded.addListener(startCapture);
+chrome.permissions.onRemoved.addListener(() => {
+  if (!chrome.webRequest) chrome.storage.session.remove('tabMedia');
+});
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === 'loading' && changeInfo.url) {

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-product="mpv">
   <head>
     <meta charset="utf-8" />
-    <title>Play Anime in MPV</title>
+    <title>Play in MPV</title>
     <link rel="stylesheet" href="../shared/ui.css" />
   </head>
   <body>
@@ -24,6 +24,17 @@
           <button type="button" class="btn primary" id="play" data-t="play" disabled></button>
           <button type="button" class="btn" id="play-page" data-t="playPage" disabled></button>
         </div>
+      </section>
+
+      <section>
+        <label class="row">
+          <span>
+            <strong data-t="deep"></strong>
+            <small data-t="deepHint"></small>
+          </span>
+          <input type="checkbox" class="switch" id="deep" />
+        </label>
+        <p class="notice" id="deep-note" role="status" hidden data-t="deepDone"></p>
       </section>
 
       <section>

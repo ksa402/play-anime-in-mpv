@@ -1,5 +1,5 @@
 /**
- * Play Anime in MPV: toolbar popup logic.
+ * Play in MPV: toolbar popup logic.
  */
 
 const WORDS = {
@@ -20,6 +20,10 @@ const WORDS = {
     none: 'شغّل الفيديو ثانية أو الصق الرابط',
     unsupported: 'هذه الصفحة لا يمكن فحصها',
     sent: 'تم الإرسال إلى MPV',
+    deep: 'اكتشاف الفيديو من الشبكة (اختياري)',
+    deepHint:
+      'يطلب إذن قراءة طلبات الشبكة على كل المواقع لالتقاط رابط الفيديو. لا يُرسل شيء إلا إلى MPV على جهازك. فعّله فقط إن لم يُعثر على الفيديو.',
+    deepDone: 'أعد تحميل صفحة الفيديو وشغّله ثانية ثم افتح الإضافة.',
   },
   en: {
     title: 'Play in MPV',
@@ -38,6 +42,10 @@ const WORDS = {
     none: 'Play the video for a second, or paste its link',
     unsupported: 'This page cannot be checked',
     sent: 'Sent to MPV',
+    deep: 'Detect video from the network (optional)',
+    deepHint:
+      'Asks to read network requests on all sites to catch the video address. Nothing is sent anywhere except to MPV on your computer. Turn it on only if the video is not found.',
+    deepDone: 'Reload the video page, play it again, then open the extension.',
   },
 };
 
@@ -89,10 +97,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function buildHeaders(url) {
     const headers = { 'User-Agent': navigator.userAgent };
     try {
-      let cookies = await chrome.cookies.getAll({ url });
+      // cookies are readable only after the optional network permission was granted
+      let cookies = chrome.cookies ? await chrome.cookies.getAll({ url }) : [];
       if (url.includes('gofile.io')) {
         // gofile keeps the account token on its main domain
-        cookies = [...cookies, ...(await chrome.cookies.getAll({ domain: 'gofile.io' }))];
+        if (chrome.cookies) cookies = [...cookies, ...(await chrome.cookies.getAll({ domain: 'gofile.io' }))];
         headers.Referer = 'https://gofile.io/';
       } else if (isWebLink(tab?.url)) {
         headers.Referer = tab.url;
@@ -168,6 +177,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   UI.start(WORDS, render);
+
+  // reading the network on every site is an optional extra: the person turns it on, and can turn it off
+  const DEEP = { permissions: ['webRequest', 'cookies'], origins: ['<all_urls>'] };
+  $('deep').checked = await chrome.permissions.contains(DEEP);
+  $('deep').addEventListener('change', async () => {
+    const wanted = $('deep').checked;
+    const done = wanted ? await chrome.permissions.request(DEEP) : !(await chrome.permissions.remove(DEEP));
+    $('deep').checked = wanted ? done : !done;
+    $('deep-note').hidden = !($('deep').checked && wanted);
+  });
 
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!isWebLink(tab?.url)) {

@@ -27,4 +27,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >-
           gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag
-          --title "Play Anime in MPV $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+          --title "Play in MPV $GITHUB_REF_NAME" --notes-file .github/release-notes.md

@@ -2,7 +2,7 @@
 
 <img src="src/icons/icon128.png" width="96" alt="">
 
-# Play Anime in MPV
+# Play in MPV
 
 Send the video you are watching in Chrome to the [mpv](https://mpv.io) player, with Anime4K upscaling.
 
@@ -16,12 +16,12 @@ Send the video you are watching in Chrome to the [mpv](https://mpv.io) player, w
 ## Features
 
 - One shared design in Arabic and English, light or dark with your system
-- Detects the video stream on the page (HLS, DASH, MP4, MKV, WebM)
+- Finds the video on the page (HLS, DASH, MP4, MKV, WebM); the optional network detection catches streams the page does not show
 - YouTube and Twitch pages are recognised directly
 - Plays MEGA files and embedded MEGA players: the launcher decrypts them on your computer while mpv plays,
   without saving them to disk
 - Paste a link by hand
-- Passes the headers the site needs, so protected streams play in mpv
+- Hands mpv the same request the browser made (referer, user agent and, with the optional permission, cookies)
 - Ready-made mpv settings and Anime4K shortcuts
 
 ## Install (Windows)
@@ -45,14 +45,17 @@ To remove the link type, run `launcher/uninstall.bat`.
 | `←` `→` | Seek 5 seconds |
 | `↑` `↓` | Volume |
 
-## Permissions and security
+## Permissions and privacy
 
-| Access | Why |
-| --- | --- |
-| `webRequest`, all sites | Finds the video address on whatever site you are on |
-| `cookies` | Sends the video site's cookies to mpv so it can open the same stream |
-| `storage` | Keeps captured videos until the browser closes, and your language |
-| `activeTab`, `scripting` | Reads the page's video element and opens the link |
+The extension asks for very little when you install it, and asks for more only if you choose a feature that needs it.
+
+| Access | When | Why |
+| --- | --- | --- |
+| `activeTab`, `scripting` | when you press the toolbar button | Reads the video on the page you are looking at, and opens the link |
+| `storage` | always | Keeps the videos found on a page until the browser closes, and your language |
+| `webRequest`, `cookies`, all sites | **optional**, only if you turn on "Detect video from the network" | Finds a video address that the page does not show, and gives mpv the same request headers and cookies so it can open the same stream |
+
+Turn the option off in the popup and the extra access is removed. See the [privacy policy](PRIVACY.md).
 
 - Cookies and tokens go only to mpv on your computer. Links that carry them are not placed inside the web page.
 - The launcher accepts only `http` and `https` addresses, and its log never records cookies.

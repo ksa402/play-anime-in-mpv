@@ -1,8 +1,8 @@
 {
   "appName": {
-    "message": "Play Anime in MPV"
+    "message": "Play in MPV"
   },
   "appDesc": {
-    "message": "Play the page's video in the MPV player, shaders included."
+    "message": "Send the video you are watching to the MPV player on your computer. Needs MPV and the link helper installed."
   }
 }

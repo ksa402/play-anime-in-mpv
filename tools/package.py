@@ -16,3 +16,11 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
                 archive.write(file, f'{name}/{file.relative_to(ROOT / source).as_posix()}')
     archive.write(ROOT / 'README.md', 'README.md')
 print(f'Created {target.relative_to(ROOT)}')
+
+# the Chrome Web Store takes the extension alone
+store = ROOT / 'dist' / f'play-in-mpv-store-{version}.zip'
+with zipfile.ZipFile(store, 'w', zipfile.ZIP_DEFLATED) as archive:
+    for file in sorted((ROOT / 'src').rglob('*')):
+        if file.is_file():
+            archive.write(file, file.relative_to(ROOT / 'src').as_posix())
+print(f'Created {store.relative_to(ROOT)}')
